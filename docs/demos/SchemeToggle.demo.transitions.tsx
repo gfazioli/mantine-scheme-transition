@@ -35,6 +35,7 @@ function Demo() {
 
 export const transitions: MantineDemo = {
   type: 'code',
+  defaultExpanded: false,
   component: Demo,
   code,
   centered: true,

@@ -61,6 +61,7 @@ function Demo() {
 
 export const hook: MantineDemo = {
   type: 'code',
+  defaultExpanded: false,
   component: Demo,
   code,
   centered: true,

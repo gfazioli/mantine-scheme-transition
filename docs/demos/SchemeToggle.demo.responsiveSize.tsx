@@ -27,6 +27,7 @@ function Demo() {
 
 export const responsiveSize: MantineDemo = {
   type: 'code',
+  defaultExpanded: false,
   component: Demo,
   code,
   centered: true,

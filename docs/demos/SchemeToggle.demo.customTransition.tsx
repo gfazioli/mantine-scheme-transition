@@ -62,6 +62,7 @@ function Demo() {
 
 export const customTransition: MantineDemo = {
   type: 'code',
+  defaultExpanded: false,
   component: Demo,
   code: [
     { fileName: 'Demo.tsx', code: tsxCode, language: 'tsx' },

@@ -73,6 +73,7 @@ function Demo() {
 
 export const icons: MantineDemo = {
   type: 'code',
+  defaultExpanded: false,
   component: Demo,
   code,
   centered: true,
