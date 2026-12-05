@@ -93,9 +93,16 @@ const VARIABLES = [
 // hook instances agree on it
 const activeRuns = new WeakMap<Document, object>();
 
-// The latest transition per document whose update has not run yet. A request that applies at
-// once waits for it: run earlier, it would be undone when that older update runs
+// The latest transition per document whose update has not run yet
 const pendingUpdates = new WeakMap<Document, ViewTransition>();
+
+function track(doc: Document, transition: ViewTransition) {
+  pendingUpdates.set(doc, transition);
+  const updated = () => {
+    if (pendingUpdates.get(doc) === transition) pendingUpdates.delete(doc);
+  };
+  transition.updateCallbackDone.then(updated, updated);
+}
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const isFiniteNumber = (value: unknown): value is number =>
@@ -188,7 +195,8 @@ function clear(html: HTMLElement) {
 /**
  * Runs `apply` inside a view transition that reveals the new scheme from the origin. Falls back
  * to calling `apply` alone when there is nothing to animate: transition 'none', a value that is
- * already on screen, no View Transitions API, or reduced motion with `reducedMotion: 'instant'`.
+ * already on screen, no View Transitions API, or reduced motion with `reducedMotion: 'instant'`;
+ * behind a transition whose update is still pending, through a skipped one, to keep the order.
  */
 export function runSchemeTransition(request: SchemeTransitionRequest): void {
   // The callbacks alone, so the closures below do not keep the origin event alive until the end
@@ -208,10 +216,31 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
         ? DEFAULT_DISSOLVE_DURATION
         : DEFAULT_DURATION;
   const easing = request.easing || DEFAULT_EASING;
-  const applyInOrder = () => {
-    const pending = pendingUpdates.get(doc);
-    if (pending) pending.updateCallbackDone.then(apply, apply);
+  const update = () => {
+    if (flush) flush(apply);
     else apply();
+  };
+  // A change with nothing to draw. While an earlier transition's update has not run yet, applied
+  // now it would be undone by that update: it goes through the browser's queue behind it instead,
+  // cuts the older reveal short and skips its own
+  const applyNow = () => {
+    if (!pendingUpdates.has(doc)) {
+      apply();
+      return;
+    }
+    activeRuns.delete(doc);
+    clear(html);
+    let queued: ViewTransition;
+    try {
+      queued = doc.startViewTransition(update);
+    } catch {
+      apply();
+      return;
+    }
+    track(doc, queued);
+    queued.skipTransition();
+    queued.ready.catch(() => {});
+    queued.finished.catch(() => {});
   };
 
   if (
@@ -219,12 +248,12 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
     (request.predicted !== undefined && request.predicted === current) ||
     typeof doc.startViewTransition !== 'function'
   ) {
-    applyInOrder();
+    applyNow();
     return;
   }
   if (prefersReducedMotion(win)) {
     if (reducedMotion === 'instant') {
-      applyInOrder();
+      applyNow();
       return;
     }
     if (reducedMotion === 'dissolve') {
@@ -274,8 +303,7 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
     transition = doc.startViewTransition(() => {
       applied = true;
       const before = root.getAttribute(SCHEME_ATTRIBUTE);
-      if (flush) flush(apply);
-      else apply();
+      update();
       // A layout read styles the new state now, while the page's colour transitions are still
       // switched off: styled later, they would play inside the reveal
       root.getBoundingClientRect();
@@ -297,13 +325,8 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
     return;
   }
 
-  const started = transition;
-  pendingUpdates.set(doc, started);
-  const updated = () => {
-    if (pendingUpdates.get(doc) === started) pendingUpdates.delete(doc);
-  };
-  started.updateCallbackDone.then(updated, updated);
+  track(doc, transition);
   // Rejects whenever the transition is skipped (a hidden tab, a forced scheme, a newer call)
-  started.ready.catch(() => {});
-  started.finished.then(settle, settle);
+  transition.ready.catch(() => {});
+  transition.finished.then(settle, settle);
 }

@@ -432,17 +432,66 @@ describe('concurrent activations', () => {
 
     act(() => {
       result.current.setColorScheme('dark');
-      // Still light on screen: this one applies at once, and must not be undone by the first
+      // Still light on screen: applied at once, the first update would undo it
       result.current.setColorScheme('light');
     });
     await flush();
-    expect(calls).toHaveLength(1);
+    expect(calls).toHaveLength(2);
+    expect(calls[1].skipTransition).toHaveBeenCalled();
     expect(scheme()).toBe('light');
+    expect(transitionTraces()).toEqual([]);
 
-    calls[0].finish();
+    calls.forEach((call) => call.finish());
     await flush();
     expect(scheme()).toBe('light');
     expect(transitionTraces()).toEqual([]);
+  });
+
+  it('keeps the newest of three choices made before the first update runs', async () => {
+    const calls = mockViewTransitions();
+    const { result } = setup();
+
+    act(() => {
+      result.current.setColorScheme('dark');
+      result.current.setColorScheme('light');
+      result.current.setColorScheme('dark');
+    });
+    await flush();
+    expect(scheme()).toBe('dark');
+    expect(html()).toHaveAttribute('data-scheme-transition-to', 'dark');
+
+    calls.forEach((call) => call.finish());
+    await flush();
+    expect(scheme()).toBe('dark');
+    expect(transitionTraces()).toEqual([]);
+  });
+
+  it('cuts a pending reveal short for a newer change that draws nothing', async () => {
+    const calls = mockViewTransitions();
+    const wrapper = createWrapper();
+    const onTransitionStart = jest.fn();
+    const animated = renderHook(() => useColorSchemeTransition({ onTransitionStart }), {
+      wrapper,
+    });
+    const instant = renderHook(() => useColorSchemeTransition({ transition: 'none' }), {
+      wrapper,
+    });
+
+    act(() => {
+      animated.result.current.setColorScheme('dark');
+      instant.result.current.setColorScheme('dark');
+    });
+    await flush();
+    expect(scheme()).toBe('dark');
+    expect(calls).toHaveLength(2);
+    expect(calls[1].skipTransition).toHaveBeenCalled();
+    expect(onTransitionStart).not.toHaveBeenCalled();
+    expect(transitionTraces()).toEqual([]);
+
+    calls.forEach((call) => call.finish());
+    await flush();
+    expect(transitionTraces()).toEqual([]);
+    expect(animated.result.current.transitioning).toBe(false);
   });
 
   it('agrees across two hook instances on who owns <html>', async () => {
