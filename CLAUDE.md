@@ -2,9 +2,7 @@
 
 ## Project
 
-`@gfazioli/mantine-scheme-transition` — This is the **GitHub template** used to bootstrap every Mantine Extensions component library. It contains a working LED component as a reference implementation. All 21 component repos in the ecosystem are cloned from this template and share its structure, build pipeline, and tooling.
-
-Changes to shared files here (Shell, Footer, scripts, configs) must be propagated manually to all component repos.
+`@gfazioli/mantine-scheme-transition` switches Mantine's colour scheme with a view transition (`document.startViewTransition`) that starts from the button pressed: `circle`, `wipe`, `curtain`, `dissolve` or `none`. It ships `SchemeToggle` (an `ActionIcon`), `SchemeToggle.Icon` and the `useColorSchemeTransition` hook. Browsers without the API get Mantine's instant switch.
 
 ## Commands
 
@@ -34,13 +32,15 @@ Yarn workspaces monorepo with two workspaces: `package/` (npm package) and `docs
 
 ### Package Source (`package/src/`)
 
-The LED component is the canonical reference implementation:
+- `engine.ts` — framework-free engine, not exported: origin, prediction, the `<html>` attributes and variables, `startViewTransition`, clean-up. One run owns `<html>` at a time (a per-document `WeakMap`); a newer run cuts the older one short
+- `SchemeTransition.module.css` — the engine's CSS (the keyframes of the four transitions); every rule is gated by `:root[data-scheme-transition]`, so it never touches a host app's own view transitions
+- `use-color-scheme-transition.ts` — the hook: wraps `useMantineColorScheme`, applies the change with `flushSync` inside the transition callback, returns a stable controller
+- `SchemeToggle.tsx` — `factory()` around `ActionIcon`, `staticComponents: { Icon }`; responsive `size` through `SchemeToggleMediaVariables.tsx` (`InlineStyles`)
+- `SchemeToggleIcon.tsx` — the sun and moon pair; CSS picks the icon, so no scheme is needed on the server
+- `test-utils.tsx` — the `startViewTransition` mock and shared helpers for the tests (excluded from the build)
+- `index.ts` — public exports (components, hook, types)
 
-- `SchemeTransition.tsx` — Main component using `polymorphicFactory()` with Mantine's Styles API
-- `SchemeTransition.module.css` — CSS module with custom properties and data-attribute selectors
-- `SchemeTransition.test.tsx` — Jest tests using `@mantine-tests/core` render helper
-- `SchemeTransition.story.tsx` — Storybook stories
-- `index.ts` — Public exports (component + types)
+The variant prop is named `transition`: the name lives in `UseColorSchemeTransitionOptions` (hook), `SchemeToggleProps` (a `Pick` of it) and `docs/`.
 
 ### Build Pipeline
 
@@ -57,39 +57,20 @@ Rollup bundles to dual ESM (`dist/esm/`) and CJS (`dist/cjs/`) with `'use client
 
 The `next.config.mjs` dynamically sets `basePath` from the repository field in `package/package.json`.
 
-## Component Details
+## Traps
 
-### Component Authoring Pattern
-
-Every component follows Mantine's Styles API pattern. Use the LED component (`package/src/SchemeTransition.tsx`) as the canonical reference:
-
-1. **Factory type** — Define a `PolymorphicFactory` type specifying props, default element, stylesNames, variants, and CSS variables.
-2. **Props interface** — Extend `BoxProps` + your base props + `StylesApiProps<YourFactory>`.
-3. **Default props** — Declare a `defaultProps` partial object.
-4. **CSS Variables resolver** — Use `createVarsResolver<YourFactory>()` to map props to CSS custom properties.
-5. **Component body** — Use `polymorphicFactory()` with `useProps()` and `useStyles()` hooks. Render via Mantine's `Box` with `getStyles('partName')` and `mod` for data attributes.
-6. **Attach classes** — Set `Component.classes = classes` and `Component.displayName`.
-
-### CSS Modules (`Component.module.css`)
-
-- Use CSS custom properties (`--component-*`) for all dynamic values
-- Define sizes via `--component-size-{xs,sm,md,lg,xl}`
-- Use `[data-attribute]` selectors for state/variant styling
-- Animations go in `@keyframes` within the module
-
-### Exports pattern (`package/src/index.ts`)
-
-Export the component and its public types (base props, CSS variables type, factory type). Do not export internal types.
+- `useMantineColorScheme().setColorScheme` writes `data-mantine-color-scheme` synchronously but is a no-op under `forceColorScheme`; the engine compares the attribute before and after the change and skips the transition when nothing changed.
+- The engine CSS uses `!important` on `view-transition-name: root` and `animation: none` on the pseudo-elements: dropping either lets the browser's default cross-fade, or an app's named elements, leak into the reveal.
+- Never write refs during render (the hook publishes its options from `useInsertionEffect`).
+- jsdom has no `startViewTransition` and no `MessageChannel`: tests use `mockViewTransitions()` and `react-dom/server.node`.
 
 ## Testing
 
-Jest with `jsdom` environment, `esbuild-jest` transform, CSS mocked via `identity-obj-proxy`. Component tests use `@mantine-tests/core` render helper (not directly `@testing-library/react`).
-
-Standard test coverage: renders without crashing, forwards ref, data attributes for props/variants/states.
+Jest with `jsdom` environment, `esbuild-jest` transform, CSS mocked via `identity-obj-proxy`. Component tests use `@mantine-tests/core` render helper; hook tests use `renderHook` with the wrappers in `test-utils.tsx`. A test that clicks must end with `await flush()` so the transition's microtasks run inside `act`.
 
 ## Ecosystem
 
-This repo is the **template** for the Mantine Extensions ecosystem. See the workspace (the parent directory) for:
+See the workspace (the parent directory) for:
 - Development checklist and cross-cutting patterns (compound components, responsive CSS, GitHub sync): the workspace's `.claude/rules/component-development.md`, which loads with this repo's files
 - Update packages workflow: the workspace's `fleet-maintenance` skill
 - Release process: the workspace's `/release` command
