@@ -1,6 +1,7 @@
 import { Table } from '@mantine/core';
 import { InstallScript } from './components/InstallScript/InstallScript';
 import { PropsTable } from './components/PropsTable/PropsTable';
+import { Tutorial } from './components/Tutorial/Tutorial';
 import * as demos from './demos';
 
 export const hooksData = {
@@ -137,6 +138,18 @@ The stylesheet draws the transitions: without it the switch is still animated, b
 <Demo data={demos.configurator} />
 
 `SchemeToggle` is an [ActionIcon](https://mantine.dev/core/action-icon/): every `ActionIcon` prop applies, `variant`, `color`, `radius`, `gradient`, `loading` and `disabled` included, and so does its theme. The props tab lists only the props `SchemeToggle` adds.
+
+## Video tutorial
+
+<Tutorial
+  n={6}
+  id="6mE-NEA67i0"
+  title="Add an animated dark mode toggle"
+  summary="Install Scheme Transition, put SchemeToggle in your header, pick a transition (circle, wipe, curtain, dissolve or none), switch from any button with the useColorSchemeTransition hook, share one controller with a hotkey and choose what reduced motion gets."
+  version="1.0.0"
+  seconds={130.3}
+  published="2026-12-05"
+/>
 
 ## Transitions
 
