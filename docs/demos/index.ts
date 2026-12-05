@@ -1,8 +1,8 @@
-export { animations } from './Led.demo.animations';
-export { colors } from './Led.demo.colors';
-export { configurator } from './Led.demo.configurator';
-export { controlled } from './Led.demo.controlled';
-export { defcon } from './Led.demo.defcon';
-export { labels } from './Led.demo.labels';
-export { statusPanel } from './Led.demo.statusPanel';
-export { stylesApi } from './Led.demo.stylesApi';
+export { animations } from './SchemeTransition.demo.animations';
+export { colors } from './SchemeTransition.demo.colors';
+export { configurator } from './SchemeTransition.demo.configurator';
+export { controlled } from './SchemeTransition.demo.controlled';
+export { defcon } from './SchemeTransition.demo.defcon';
+export { labels } from './SchemeTransition.demo.labels';
+export { statusPanel } from './SchemeTransition.demo.statusPanel';
+export { stylesApi } from './SchemeTransition.demo.stylesApi';

@@ -1,19 +1,19 @@
-import { Led } from '@gfazioli/mantine-led';
+import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
 import { MantineDemo } from '@mantinex/demo';
 
 const code = `
-import { Led } from '@gfazioli/mantine-led';
+import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
 
 function Demo() {
   return (
-    <Led{{props}}/>
+    <SchemeTransition{{props}}/>
   );
 }
 `;
 
 export const configurator: MantineDemo = {
   type: 'configurator',
-  component: (props) => <Led {...props} />,
+  component: (props) => <SchemeTransition {...props} />,
   code,
   centered: true,
   controls: [

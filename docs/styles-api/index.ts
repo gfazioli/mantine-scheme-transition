@@ -1,5 +1,5 @@
-import { LedStylesApi } from './Led.styles-api';
+import { SchemeTransitionStylesApi } from './SchemeTransition.styles-api';
 
 export const STYLES_API_DATA = {
-  Led: LedStylesApi,
+  SchemeTransition: SchemeTransitionStylesApi,
 };

@@ -1,4 +1,4 @@
-import { Led } from '@gfazioli/mantine-led';
+import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
 import { Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 import { useState } from 'react';
@@ -19,7 +19,7 @@ const DEFCON_LEVELS = [
 const code = `
 import { useState } from 'react';
 import { Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
-import { Led } from '@gfazioli/mantine-led';
+import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
 
 const DEFCON_LEVELS = [
   { level: 5, color: 'blue', label: 'DEFCON 5', description: 'Normal readiness' },
@@ -41,7 +41,7 @@ function Demo() {
           {DEFCON_LEVELS.map(({ level, color, label, description }) => (
             <Group key={level} justify="space-between">
               <Group gap="md">
-                <Led
+                <SchemeTransition
                   value={currentLevel === level}
                   color={color}
                   size="lg"
@@ -95,7 +95,7 @@ function Demo() {
           {DEFCON_LEVELS.map(({ level, color, label, description }) => (
             <Group key={level} justify="space-between">
               <Group gap="md">
-                <Led
+                <SchemeTransition
                   value={currentLevel === level}
                   color={color}
                   size="lg"

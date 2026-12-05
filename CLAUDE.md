@@ -2,7 +2,7 @@
 
 ## Project
 
-`@gfazioli/mantine-led` — This is the **GitHub template** used to bootstrap every Mantine Extensions component library. It contains a working LED component as a reference implementation. All 21 component repos in the ecosystem are cloned from this template and share its structure, build pipeline, and tooling.
+`@gfazioli/mantine-scheme-transition` — This is the **GitHub template** used to bootstrap every Mantine Extensions component library. It contains a working LED component as a reference implementation. All 21 component repos in the ecosystem are cloned from this template and share its structure, build pipeline, and tooling.
 
 Changes to shared files here (Shell, Footer, scripts, configs) must be propagated manually to all component repos.
 
@@ -36,10 +36,10 @@ Yarn workspaces monorepo with two workspaces: `package/` (npm package) and `docs
 
 The LED component is the canonical reference implementation:
 
-- `Led.tsx` — Main component using `polymorphicFactory()` with Mantine's Styles API
-- `Led.module.css` — CSS module with custom properties and data-attribute selectors
-- `Led.test.tsx` — Jest tests using `@mantine-tests/core` render helper
-- `Led.story.tsx` — Storybook stories
+- `SchemeTransition.tsx` — Main component using `polymorphicFactory()` with Mantine's Styles API
+- `SchemeTransition.module.css` — CSS module with custom properties and data-attribute selectors
+- `SchemeTransition.test.tsx` — Jest tests using `@mantine-tests/core` render helper
+- `SchemeTransition.story.tsx` — Storybook stories
 - `index.ts` — Public exports (component + types)
 
 ### Build Pipeline
@@ -61,7 +61,7 @@ The `next.config.mjs` dynamically sets `basePath` from the repository field in `
 
 ### Component Authoring Pattern
 
-Every component follows Mantine's Styles API pattern. Use the LED component (`package/src/Led.tsx`) as the canonical reference:
+Every component follows Mantine's Styles API pattern. Use the LED component (`package/src/SchemeTransition.tsx`) as the canonical reference:
 
 1. **Factory type** — Define a `PolymorphicFactory` type specifying props, default element, stylesNames, variants, and CSS variables.
 2. **Props interface** — Extend `BoxProps` + your base props + `StylesApiProps<YourFactory>`.

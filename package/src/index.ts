@@ -1,2 +1,6 @@
-export { Led } from './Led';
-export type { LedBaseProps, LedCssVariables, LedFactory } from './Led';
+export { SchemeTransition } from './SchemeTransition';
+export type {
+  SchemeTransitionBaseProps,
+  SchemeTransitionCssVariables,
+  SchemeTransitionFactory,
+} from './SchemeTransition';

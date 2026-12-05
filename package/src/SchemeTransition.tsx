@@ -17,26 +17,32 @@ import {
   type StyleProp,
 } from '@mantine/core';
 import React from 'react';
-import classes from './Led.module.css';
+import classes from './SchemeTransition.module.css';
 
-export type LedVariant = 'flat' | '3d';
+export type SchemeTransitionVariant = 'flat' | '3d';
 
-export type LedAnimationType = 'pulse' | 'flash' | 'breathe' | 'blink' | 'glow' | 'none';
+export type SchemeTransitionAnimationType =
+  | 'pulse'
+  | 'flash'
+  | 'breathe'
+  | 'blink'
+  | 'glow'
+  | 'none';
 
-export type LedStylesNames = 'root' | 'led' | 'label' | 'light' | 'glow';
+export type SchemeTransitionStylesNames = 'root' | 'scheme-transition' | 'label' | 'light' | 'glow';
 
-export type LedCssVariables = {
+export type SchemeTransitionCssVariables = {
   root:
-    | '--led-size'
-    | '--led-radius'
-    | '--led-color'
-    | '--led-intensity'
-    | '--led-animation-duration'
-    | '--led-glow-size'
-    | '--led-justify-content';
+    | '--scheme-transition-size'
+    | '--scheme-transition-radius'
+    | '--scheme-transition-color'
+    | '--scheme-transition-intensity'
+    | '--scheme-transition-animation-duration'
+    | '--scheme-transition-glow-size'
+    | '--scheme-transition-justify-content';
 };
 
-export interface LedBaseProps {
+export interface SchemeTransitionBaseProps {
   /** LED color from theme */
   color?: MantineColor;
 
@@ -56,7 +62,7 @@ export interface LedBaseProps {
   animate?: boolean;
 
   /** Animation type; one of 'pulse', 'flash', 'breathe', 'blink', 'glow', or 'none' */
-  animationType?: LedAnimationType;
+  animationType?: SchemeTransitionAnimationType;
 
   /** Animation duration in seconds */
   animationDuration?: number;
@@ -71,18 +77,19 @@ export interface LedBaseProps {
   justify?: StyleProp<React.CSSProperties['justifyContent']>;
 }
 
-export interface LedProps extends BoxProps, LedBaseProps, StylesApiProps<LedFactory> {}
+export interface SchemeTransitionProps
+  extends BoxProps, SchemeTransitionBaseProps, StylesApiProps<SchemeTransitionFactory> {}
 
-export type LedFactory = PolymorphicFactory<{
-  props: LedProps;
+export type SchemeTransitionFactory = PolymorphicFactory<{
+  props: SchemeTransitionProps;
   defaultComponent: 'div';
   defaultRef: HTMLDivElement;
-  stylesNames: LedStylesNames;
-  variant: LedVariant;
-  vars: LedCssVariables;
+  stylesNames: SchemeTransitionStylesNames;
+  variant: SchemeTransitionVariant;
+  vars: SchemeTransitionCssVariables;
 }>;
 
-const defaultProps: Partial<LedProps> = {
+const defaultProps: Partial<SchemeTransitionProps> = {
   color: 'green',
   size: 'sm',
   radius: 'xl',
@@ -95,25 +102,25 @@ const defaultProps: Partial<LedProps> = {
   labelPosition: 'right',
 };
 
-const varsResolver = createVarsResolver<LedFactory>(
+const varsResolver = createVarsResolver<SchemeTransitionFactory>(
   (theme, { size, radius, color, intensity, animationDuration, justify }) => {
     return {
       root: {
-        '--led-size': getSize(size, 'led-size'),
-        '--led-radius': radius === undefined ? undefined : getRadius(radius),
-        '--led-color': getThemeColor(color, theme),
-        '--led-intensity': intensity !== undefined ? `${intensity / 100}` : '0.8',
-        '--led-animation-duration':
+        '--scheme-transition-size': getSize(size, 'scheme-transition-size'),
+        '--scheme-transition-radius': radius === undefined ? undefined : getRadius(radius),
+        '--scheme-transition-color': getThemeColor(color, theme),
+        '--scheme-transition-intensity': intensity !== undefined ? `${intensity / 100}` : '0.8',
+        '--scheme-transition-animation-duration':
           animationDuration !== undefined ? `${animationDuration}s` : '1.5s',
-        '--led-glow-size': `calc(var(--led-size) * 0.6)`,
-        '--led-justify-content': String(justify) || 'center',
+        '--scheme-transition-glow-size': `calc(var(--scheme-transition-size) * 0.6)`,
+        '--scheme-transition-justify-content': String(justify) || 'center',
       },
     };
   }
 );
 
-export const Led = polymorphicFactory<LedFactory>((_props) => {
-  const props = useProps('Led', defaultProps, _props);
+export const SchemeTransition = polymorphicFactory<SchemeTransitionFactory>((_props) => {
+  const props = useProps('SchemeTransition', defaultProps, _props);
   const {
     size,
     radius,
@@ -138,8 +145,8 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
     ...others
   } = props;
 
-  const getStyles = useStyles<LedFactory>({
-    name: 'Led',
+  const getStyles = useStyles<SchemeTransitionFactory>({
+    name: 'SchemeTransition',
     props,
     classes,
     className,
@@ -162,7 +169,7 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
       }}
     >
       <Box
-        {...getStyles('led')}
+        {...getStyles('scheme-transition')}
         variant={variant}
         data-value={value || undefined}
         data-animate={animate && value ? animationType : undefined}
@@ -175,5 +182,5 @@ export const Led = polymorphicFactory<LedFactory>((_props) => {
   );
 });
 
-Led.classes = classes;
-Led.displayName = 'Led';
+SchemeTransition.classes = classes;
+SchemeTransition.displayName = 'SchemeTransition';

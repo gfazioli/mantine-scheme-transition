@@ -12,9 +12,9 @@ export default function HomePage() {
       <PageHeader data={PACKAGE_DATA} />
       <DocsTabs
         docgen={docgen}
-        componentsProps={['Led']}
-        componentsStyles={['Led']}
-        componentPrefix="Led"
+        componentsProps={['SchemeTransition']}
+        componentsStyles={['SchemeTransition']}
+        componentPrefix="SchemeTransition"
         stylesApiData={STYLES_API_DATA}
       >
         <Docs />
