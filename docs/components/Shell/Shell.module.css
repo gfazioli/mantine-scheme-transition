@@ -45,3 +45,11 @@
     box-shadow: 0 0 5px 0 rgba(255, 255, 255, 0.1);
   }
 }
+
+/* The header toggle wears the look of the other header controls */
+.schemeToggle {
+  @mixin light {
+    border-color: var(--mantine-color-gray-3);
+    color: var(--mantine-color-gray-7);
+  }
+}

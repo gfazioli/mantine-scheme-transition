@@ -1,8 +1,9 @@
-export { animations } from './SchemeTransition.demo.animations';
-export { colors } from './SchemeTransition.demo.colors';
-export { configurator } from './SchemeTransition.demo.configurator';
-export { controlled } from './SchemeTransition.demo.controlled';
-export { defcon } from './SchemeTransition.demo.defcon';
-export { labels } from './SchemeTransition.demo.labels';
-export { statusPanel } from './SchemeTransition.demo.statusPanel';
-export { stylesApi } from './SchemeTransition.demo.stylesApi';
+export { configurator } from './SchemeToggle.demo.configurator';
+export { customTransition } from './SchemeToggle.demo.customTransition';
+export { icons } from './SchemeToggle.demo.icons';
+export { responsiveSize } from './SchemeToggle.demo.responsiveSize';
+export { transitions } from './SchemeToggle.demo.transitions';
+export { stylesApi } from './SchemeToggleIcon.demo.stylesApi';
+export { controller } from './useColorSchemeTransition.demo.controller';
+export { hook } from './useColorSchemeTransition.demo.hook';
+export { origin } from './useColorSchemeTransition.demo.origin';

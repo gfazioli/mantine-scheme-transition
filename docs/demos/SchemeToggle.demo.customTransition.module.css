@@ -1,0 +1,27 @@
+:global(:root[data-scheme-transition='diamond']::view-transition-new(root)) {
+  animation: diamond var(--scheme-transition-duration) var(--scheme-transition-easing) both;
+}
+
+@keyframes diamond {
+  from {
+    clip-path: polygon(
+      var(--scheme-transition-x) var(--scheme-transition-y),
+      var(--scheme-transition-x) var(--scheme-transition-y),
+      var(--scheme-transition-x) var(--scheme-transition-y),
+      var(--scheme-transition-x) var(--scheme-transition-y)
+    );
+  }
+
+  to {
+    clip-path: polygon(
+      var(--scheme-transition-x)
+        calc(var(--scheme-transition-y) - var(--scheme-transition-radius) * 1.42),
+      calc(var(--scheme-transition-x) + var(--scheme-transition-radius) * 1.42)
+        var(--scheme-transition-y),
+      var(--scheme-transition-x)
+        calc(var(--scheme-transition-y) + var(--scheme-transition-radius) * 1.42),
+      calc(var(--scheme-transition-x) - var(--scheme-transition-radius) * 1.42)
+        var(--scheme-transition-y)
+    );
+  }
+}

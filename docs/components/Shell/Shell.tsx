@@ -1,3 +1,4 @@
+import { SchemeToggle, useColorSchemeTransition } from '@gfazioli/mantine-scheme-transition';
 import {
   ActionIcon,
   AppShell,
@@ -6,10 +7,9 @@ import {
   RemoveScroll,
   Title,
   Tooltip,
-  useMantineColorScheme,
 } from '@mantine/core';
 import { useHotkeys } from '@mantine/hooks';
-import { ColorSchemeControl, HeaderControls } from '@mantinex/mantine-header';
+import { HeaderControls } from '@mantinex/mantine-header';
 import { MantineLogo } from '@mantinex/mantine-logo';
 import { meta } from '@mantinex/mantine-meta';
 import { IconCoffee, IconHeartFilled } from '@tabler/icons-react';
@@ -24,8 +24,10 @@ interface ShellProps {
 }
 
 export function Shell({ children }: ShellProps) {
-  const { toggleColorScheme } = useMantineColorScheme();
-  useHotkeys([['mod + J', toggleColorScheme]]);
+  // One engine for the header toggle and the hotkey: a key press has no pointer, so the
+  // reveal starts from the toggle
+  const controller = useColorSchemeTransition();
+  useHotkeys([['mod + J', controller.toggle]]);
 
   // get the package name
   const packageName = PACKAGE_DATA.packageName
@@ -103,11 +105,16 @@ export function Shell({ children }: ShellProps) {
               withDirectionToggle={false}
               withSearch={false}
               withSupport={false}
+              withColorScheme={false}
               discordLink={meta.discordLink}
             />
-          </Group>
-          <Group hiddenFrom="sm">
-            <ColorSchemeControl />
+            <SchemeToggle
+              controller={controller}
+              size="lg"
+              radius="md"
+              iconProps={{ size: 22 }}
+              className={classes.schemeToggle}
+            />
           </Group>
         </Container>
       </AppShell.Header>

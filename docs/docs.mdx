@@ -1,5 +1,116 @@
+import { Table } from '@mantine/core';
 import { InstallScript } from './components/InstallScript/InstallScript';
+import { PropsTable } from './components/PropsTable/PropsTable';
 import * as demos from './demos';
+
+export const hooksData = {
+  useColorSchemeTransition: {
+    props: {
+      transition: {
+        name: 'transition',
+        type: { name: "'circle' | 'wipe' | 'curtain' | 'dissolve' | 'none' | (string & {})" },
+        description:
+          'How the new scheme is revealed. A name the package does not know is written to the page as it is, for your own CSS to draw',
+        required: false,
+        defaultValue: { value: "'circle'" },
+      },
+      duration: {
+        name: 'duration',
+        type: { name: 'number' },
+        description: 'Duration of the reveal in ms',
+        required: false,
+        defaultValue: { value: "500, 300 for 'dissolve'" },
+      },
+      easing: {
+        name: 'easing',
+        type: { name: 'string' },
+        description: 'Any CSS easing function',
+        required: false,
+        defaultValue: { value: "'cubic-bezier(0.4, 0, 0.2, 1)'" },
+      },
+      reducedMotion: {
+        name: 'reducedMotion',
+        type: { name: "'instant' | 'dissolve' | 'animate'" },
+        description:
+          'What happens when the user asks for reduced motion: Mantine\'s instant switch, a cross-fade of 200 ms at most, or the transition anyway',
+        required: false,
+        defaultValue: { value: "'instant'" },
+      },
+      keepTransitions: {
+        name: 'keepTransitions',
+        type: { name: 'boolean' },
+        description:
+          "Forwarded to Mantine's useMantineColorScheme: keep the page's own CSS transitions during the change",
+        required: false,
+        defaultValue: { value: 'false' },
+      },
+      onTransitionStart: {
+        name: 'onTransitionStart',
+        type: { name: "(colorScheme: 'light' | 'dark') => void" },
+        description:
+          'Called when a reveal starts, with the scheme being revealed. Not called for an instant switch',
+        required: false,
+        defaultValue: { value: '–' },
+      },
+      onTransitionEnd: {
+        name: 'onTransitionEnd',
+        type: { name: "(colorScheme: 'light' | 'dark') => void" },
+        description:
+          'Called once for every onTransitionStart, when the reveal has finished or was cut short by a newer one',
+        required: false,
+        defaultValue: { value: '–' },
+      },
+    },
+  },
+  useColorSchemeTransitionReturns: {
+    props: {
+      colorScheme: {
+        name: 'colorScheme',
+        type: { name: "'light' | 'dark' | 'auto'" },
+        description: 'The stored value, as Mantine returns it',
+        required: true,
+        defaultValue: { value: '–' },
+      },
+      toggle: {
+        name: 'toggle',
+        type: { name: '(origin?: SchemeTransitionOrigin) => void' },
+        description:
+          'Switches between light and dark. Pass the event, as in onClick={toggle}, an element or a point { x, y }',
+        required: true,
+        defaultValue: { value: '–' },
+      },
+      setColorScheme: {
+        name: 'setColorScheme',
+        type: { name: "(value: 'light' | 'dark' | 'auto', origin?: SchemeTransitionOrigin) => void" },
+        description: 'Sets a value, with the reveal when it changes what is on screen',
+        required: true,
+        defaultValue: { value: '–' },
+      },
+      clearColorScheme: {
+        name: 'clearColorScheme',
+        type: { name: '(origin?: SchemeTransitionOrigin) => void' },
+        description: "Mantine's clearColorScheme, with the reveal when it changes what is on screen",
+        required: true,
+        defaultValue: { value: '–' },
+      },
+      transitioning: {
+        name: 'transitioning',
+        type: { name: 'boolean' },
+        description: 'True from the call to the end of the reveal this controller started',
+        required: true,
+        defaultValue: { value: '–' },
+      },
+      ref: {
+        name: 'ref',
+        type: { name: 'React.RefObject<HTMLElement | null>' },
+        description:
+          'Put it on the trigger: calls without a position start from the centre of this element. SchemeToggle sets it',
+        required: true,
+        defaultValue: { value: '–' },
+      },
+    },
+  },
+};
 
 ## Installation
 
@@ -17,62 +128,181 @@ You can import styles within a layer `@layer mantine-scheme-transition` by impor
 import '@gfazioli/mantine-scheme-transition/styles.layer.css';
 ```
 
+The stylesheet draws the transitions: without it the switch is still animated, but as the browser's plain cross-fade.
+
 ## Usage
 
-Explore all available props and see the component in action:
+`SchemeToggle` switches Mantine's colour scheme with a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API): the new scheme spreads across the page from the point you clicked. Every demo on this page switches the scheme of the **whole page**, the header included: that is the point. The header toggle of this site is a `SchemeToggle` too, and <kbd>⌘ J</kbd> / <kbd>Ctrl J</kbd> reveals from it.
 
 <Demo data={demos.configurator} />
 
-## Controlled
+`SchemeToggle` is an [ActionIcon](https://mantine.dev/core/action-icon/): every `ActionIcon` prop applies, `variant`, `color`, `radius`, `gradient`, `loading` and `disabled` included, and so does its theme. The props tab lists only the props `SchemeToggle` adds.
 
-The SchemeTransition component is fully controlled through the `value` prop. Here's an example of controlling the LED state:
+## Transitions
 
-<Demo data={demos.controlled} />
+Four transitions ship with the package. In each one the new scheme is the layer that moves, on the way to dark and on the way back to light; `dissolve` is the exception, where the old scheme fades out over the new one. Click each to compare them.
 
-## Colors
+- **circle** (default): a circle grows from the pointer until it passes the farthest corner of the viewport.
+- **wipe**: a slanted edge sweeps across the page, entering from the side the pointer is on.
+- **curtain**: a band opens at the pointer's column and reaches both edges at the same moment.
+- **dissolve**: a plain cross-fade, 300 ms by default; the pointer does not matter.
 
-The SchemeTransition component supports all Mantine theme colors. Use the `color` prop to set the LED color:
+<Demo data={demos.transitions} />
 
-<Demo data={demos.colors} />
+`transition="none"` switches at once, as Mantine does: useful when a `SchemeToggle` should not animate in some part of an app.
 
-## Animations
+## The hook
 
-Add visual feedback with built-in animations. The component supports multiple animation types:
+`useColorSchemeTransition` holds the engine. It returns Mantine's colour scheme functions wrapped in the transition, so any trigger can use them: pass the click event and the reveal starts at the pointer.
 
-- **pulse**: Smooth pulsing effect (default)
-- **flash**: Quick flashing
-- **breathe**: Slow breathing effect
-- **blink**: Regular blinking
-- **glow**: Glowing effect with increased intensity
+<Demo data={demos.hook} />
 
-<Demo data={demos.animations} />
+The hook takes the same transition options as `SchemeToggle`:
 
-## Labels
+<PropsTable component="useColorSchemeTransition" query="" data={hooksData} />
 
-Add descriptive labels to your LED indicators with full customization support:
+It returns a controller. `toggle`, `setColorScheme`, `clearColorScheme` and `ref` keep their identity across renders, so they are safe in effect dependencies and in `useHotkeys`.
 
-<Demo data={demos.labels} />
+<PropsTable component="useColorSchemeTransitionReturns" query="" data={hooksData} />
 
-The `label` prop accepts any React node, allowing you to use custom components like badges, icons, or formatted text. Use `labelPosition` to control whether the label appears on the left or right side of the LED.
+## Where the reveal starts
+
+`toggle`, `setColorScheme` and `clearColorScheme` take an optional origin as their last argument:
+
+- **an event**: its pointer position. A click made with the keyboard, a screen reader or `element.click()` has no position, so the reveal starts from the centre of the element that received it;
+- **an element**: the centre of its box;
+- **a point** `{ x, y }`, in CSS pixels from the top left of the viewport;
+- **nothing**: the centre of the element holding the controller's `ref`, else the centre of the viewport.
+
+<Demo data={demos.origin} />
+
+## One engine, several triggers
+
+Pass the controller to `SchemeToggle` with the `controller` prop and the button registers itself as the controller's `ref`. A menu item, a hotkey or any code that calls the same `toggle` without a pointer then reveals from that button. With a `controller`, the transition props of the `SchemeToggle` itself are not used.
+
+<Demo data={demos.controller} />
+
+## Icons
+
+The toggle shows the icon of the scheme you are in: a sun in light, a moon in dark. Swap `lightIcon` and `darkIcon` to show the scheme you would get instead, as Mantine's own docs do. `children` replaces the pair altogether, and `SchemeToggle.Icon` is the pair on its own, for a `Button`, a `Menu.Item` or a `NavLink`.
+
+Both icons are always rendered and CSS shows the right one, so the server never has to know the scheme and nothing changes on hydration. While a reveal runs, the two icons swap with a short turn; under reduced motion they fade.
+
+<Demo data={demos.icons} />
+
+## Responsive size
+
+`size` takes the sizes of `ActionIcon` (`xs` to `xl`, `input-xs` to `input-xl`), a number or any CSS length, and an object of breakpoints. The responsive value is written as CSS media queries, with no re-render.
+
+<Demo data={demos.responsiveSize} />
+
+## Custom transitions
+
+A `transition` the package does not know is written to the page as it is, and your stylesheet draws it. While a reveal runs, these attributes and variables are on the `html` element, and nowhere else at any other time:
+
+<Table striped withTableBorder withColumnBorders verticalSpacing="sm" my="md">
+  <Table.Thead>
+    <Table.Tr>
+      <Table.Th>On the html element</Table.Th>
+      <Table.Th>Value</Table.Th>
+    </Table.Tr>
+  </Table.Thead>
+  <Table.Tbody>
+    <Table.Tr>
+      <Table.Td><code>data-scheme-transition</code></Table.Td>
+      <Table.Td>The transition name</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><code>data-scheme-transition-to</code></Table.Td>
+      <Table.Td><code>light</code> or <code>dark</code>, the scheme being revealed, once the change is applied</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><code>data-scheme-transition-side</code></Table.Td>
+      <Table.Td><code>left</code> or <code>right</code>, the half of the viewport the origin is in</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><code>--scheme-transition-x</code>, <code>--scheme-transition-y</code></Table.Td>
+      <Table.Td>The origin, in px from the top left of the viewport</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><code>--scheme-transition-radius</code></Table.Td>
+      <Table.Td>The distance in px from the origin to the farthest corner of the viewport</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td><code>--scheme-transition-duration</code>, <code>--scheme-transition-easing</code></Table.Td>
+      <Table.Td>The duration and the easing of this reveal</Table.Td>
+    </Table.Tr>
+  </Table.Tbody>
+</Table>
+
+The old page is `::view-transition-old(root)` and the live new page is `::view-transition-new(root)`, on top of it; the package has already switched off the browser's default cross-fade on both. Animate one of them, as this diamond does with the new page. In a CSS module, wrap the whole selector in `:global(...)`, pseudo-element included: some compilers would otherwise rename `root` as if it were a local name, and the rule would match nothing.
+
+<Demo data={demos.customTransition} />
 
 ## Styles API
 
-`SchemeTransition` supports [Styles API](https://mantine.dev/styles/styles-api/), you can add styles to any inner element of the component with `classNames` prop. Follow [Styles API](https://mantine.dev/styles/styles-api/) documentation to learn more.
-
-You can customize the appearance of the `SchemeTransition` component using the Styles API. This allows you to modify styles for various parts of the component, such as the root, scheme-transition, and label.
+`SchemeToggle` and `SchemeToggle.Icon` support [Styles API](https://mantine.dev/styles/styles-api/): you can add styles to any inner element with the `classNames` prop. `SchemeToggle` has a single selector, `root`, which is the `ActionIcon` root; hover the selectors below to see the three parts of `SchemeToggle.Icon`. Style the icon of a `SchemeToggle` through its `iconProps`.
 
 <Demo data={demos.stylesApi} />
 
-## Use Cases
+## Browser support
 
-### System Status Panel
+The reveal uses same-document view transitions (`document.startViewTransition`). Where the browser does not have them, the toggle calls Mantine's `setColorScheme` and nothing more: the same result and the same stored value, without the animation, a polyfill or an error.
 
-Monitor multiple system components with organized LED indicators:
+<Table striped withTableBorder withColumnBorders verticalSpacing="sm" my="md">
+  <Table.Thead>
+    <Table.Tr>
+      <Table.Th>Browser</Table.Th>
+      <Table.Th>Animated from</Table.Th>
+      <Table.Th>Before that</Table.Th>
+    </Table.Tr>
+  </Table.Thead>
+  <Table.Tbody>
+    <Table.Tr>
+      <Table.Td>Chrome, Edge</Table.Td>
+      <Table.Td>111</Table.Td>
+      <Table.Td>Instant switch</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Safari (macOS, iOS)</Table.Td>
+      <Table.Td>18.0</Table.Td>
+      <Table.Td>Instant switch</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Firefox</Table.Td>
+      <Table.Td>144</Table.Td>
+      <Table.Td>Instant switch</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Opera</Table.Td>
+      <Table.Td>97</Table.Td>
+      <Table.Td>Instant switch</Table.Td>
+    </Table.Tr>
+    <Table.Tr>
+      <Table.Td>Samsung Internet</Table.Td>
+      <Table.Td>23</Table.Td>
+      <Table.Td>Instant switch</Table.Td>
+    </Table.Tr>
+  </Table.Tbody>
+</Table>
 
-<Demo data={demos.statusPanel} />
+Sources: [MDN browser compatibility data](https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition) and [Can I use](https://caniuse.com/view-transitions).
 
-### DEFCON Alert System
+## Reduced motion
 
-A fun example showing how to build a DEFCON (Defense Readiness Condition) alert system with animated LEDs:
+When the user asks the operating system for reduced motion, `reducedMotion` decides what happens:
 
-<Demo data={demos.defcon} />
+- **instant** (default): Mantine's switch, with no animation at all.
+- **dissolve**: whatever the transition, a cross-fade of 200 ms at most, with no shape and no movement. The gentle middle, when the change should still be felt.
+- **animate**: the transition runs anyway. A reveal covers the whole screen, so keep this for a transition that does not move, such as your own fade.
+
+The setting is read at each click, so a change in the system settings applies at once. It does not depend on `theme.respectReducedMotion`, which is about Mantine's small component transitions.
+
+## Good to know
+
+- **During a reveal the page does not react to the pointer**: clicks land on the transition layer, never on the page below. This is how the browser runs a view transition of the whole page; keep durations short. The keyboard still works, and a second toggle during a reveal cuts the first one short and starts again, so the scheme always matches the number of presses.
+- **forceColorScheme**: where the `MantineProvider` forces the scheme, the toggle changes nothing and shows no animation. Hide or disable it there.
+- **keepTransitions**: Mantine switches the page's CSS transitions off for an instant during every scheme change, and so does this package by default, so the new scheme appears in its final colours with a crisp edge. With `keepTransitions`, the page's own colour transitions play inside the revealed area.
+- **Your own view transitions** are untouched: the package's styles apply only while one of its reveals runs. For the length of a reveal, elements you named with `view-transition-name` join the single snapshot of the page.
+- **Server rendering** works: the components are client components, and the icons need no scheme on the server.
+- **Import the stylesheet**, or the reveal is the browser's plain cross-fade.
