@@ -8,6 +8,7 @@ import {
   html,
   mockRect,
   mockViewTransitions,
+  origin,
   resetDocument,
   scheme,
   transitionTraces,
@@ -121,10 +122,7 @@ describe('SchemeToggle', () => {
     mockRect(button(container), 950, 13, 34, 34);
     // What Enter and Space produce: detail 0 and no position
     fireEvent.click(button(container), { detail: 0, clientX: 0, clientY: 0 });
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '967px',
-      '30px',
-    ]);
+    expect(origin()).toEqual(['967px', '30px']);
     await flush();
   });
 

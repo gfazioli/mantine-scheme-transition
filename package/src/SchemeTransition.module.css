@@ -16,41 +16,43 @@
   view-transition-name: none !important;
 }
 
-/* The transition ends with our animation, not after the default 250 ms */
+/* The engine sets every --scheme-transition-* variable before it sets the attribute, so the
+   rules below need no fallbacks. The transition ends with our animation, not after 250 ms */
 :root[data-scheme-transition]::view-transition-group(root) {
-  animation-duration: var(--scheme-transition-duration, 500ms);
+  animation-duration: var(--scheme-transition-duration);
 }
 
-/* No default cross-fade and no plus-lighter blend: one layer moves, the other stands still */
+/* No default cross-fade and no plus-lighter blend: one layer moves, the other stands still.
+   One timing for every transition: each one below names only its keyframes */
 :root[data-scheme-transition]::view-transition-old(root),
 :root[data-scheme-transition]::view-transition-new(root) {
   animation: none;
+  animation-duration: var(--scheme-transition-duration);
+  animation-timing-function: var(--scheme-transition-easing);
+  animation-fill-mode: both;
   mix-blend-mode: normal;
 }
 
 /* circle: the new scheme grows from the origin to the farthest corner */
 :root[data-scheme-transition='circle']::view-transition-new(root) {
-  animation: scheme-circle var(--scheme-transition-duration, 500ms)
-    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  animation-name: scheme-circle;
 }
 
 @keyframes scheme-circle {
   from {
-    clip-path: circle(0 at var(--scheme-transition-x, 50%) var(--scheme-transition-y, 50%));
+    clip-path: circle(0 at var(--scheme-transition-x) var(--scheme-transition-y));
   }
 
   to {
     clip-path: circle(
-      var(--scheme-transition-radius, 150vmax) at var(--scheme-transition-x, 50%)
-        var(--scheme-transition-y, 50%)
+      var(--scheme-transition-radius) at var(--scheme-transition-x) var(--scheme-transition-y)
     );
   }
 }
 
 /* wipe: a slanted edge sweeps in from the side of the viewport the origin is on */
 :root[data-scheme-transition='wipe']::view-transition-new(root) {
-  animation: scheme-wipe-from-right var(--scheme-transition-duration, 500ms)
-    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  animation-name: scheme-wipe-from-right;
 }
 
 :root[data-scheme-transition='wipe'][data-scheme-transition-side='left']::view-transition-new(root) {
@@ -79,15 +81,12 @@
 
 /* curtain: a band opens from the origin's column and reaches both edges together */
 :root[data-scheme-transition='curtain']::view-transition-new(root) {
-  animation: scheme-curtain var(--scheme-transition-duration, 500ms)
-    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  animation-name: scheme-curtain;
 }
 
 @keyframes scheme-curtain {
   from {
-    clip-path: inset(
-      0 calc(100% - var(--scheme-transition-x, 50%)) 0 var(--scheme-transition-x, 50%)
-    );
+    clip-path: inset(0 calc(100% - var(--scheme-transition-x)) 0 var(--scheme-transition-x));
   }
 
   to {
@@ -98,8 +97,7 @@
 /* dissolve: the old scheme is lifted above the new one and fades out */
 :root[data-scheme-transition='dissolve']::view-transition-old(root) {
   z-index: 1;
-  animation: scheme-dissolve var(--scheme-transition-duration, 300ms)
-    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+  animation-name: scheme-dissolve;
 }
 
 @keyframes scheme-dissolve {

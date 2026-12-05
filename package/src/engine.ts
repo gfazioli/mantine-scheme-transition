@@ -71,10 +71,10 @@ export interface SchemeTransitionRequest {
 }
 
 export const SCHEME_ATTRIBUTE = 'data-mantine-color-scheme';
-export const DEFAULT_TRANSITION = 'circle';
-export const DEFAULT_DURATION = 500;
-export const DEFAULT_DISSOLVE_DURATION = 300;
-export const DEFAULT_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+const DEFAULT_TRANSITION = 'circle';
+const DEFAULT_DURATION = 500;
+const DEFAULT_DISSOLVE_DURATION = 300;
+const DEFAULT_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const REDUCED_MOTION_DISSOLVE_DURATION = 200;
 
 const NAME_ATTRIBUTE = 'data-scheme-transition';
@@ -93,8 +93,6 @@ const VARIABLES = [
 // hook instances agree on it
 const activeRuns = new WeakMap<Document, object>();
 
-const noop = () => {};
-const call = (update: () => void) => update();
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -159,7 +157,7 @@ function pointOf(origin: SchemeTransitionOrigin): SchemeTransitionPoint | null {
  * centre of its target when it has no pointer), the centre of the anchor, the centre of the
  * viewport. The first that gives a position wins.
  */
-export function resolveOrigin(
+function resolveOrigin(
   origin: SchemeTransitionOrigin,
   anchor: Element | null | undefined,
   width: number,
@@ -189,12 +187,12 @@ function clear(html: HTMLElement) {
  * already on screen, no View Transitions API, or reduced motion with `reducedMotion: 'instant'`.
  */
 export function runSchemeTransition(request: SchemeTransitionRequest): void {
-  const { root, apply } = request;
+  // The callbacks alone, so the closures below do not keep the origin event alive until the end
+  const { root, apply, flush, onBegin, onSettle, onTransitionStart, onTransitionEnd } = request;
   const doc = root.ownerDocument;
   const html = doc.documentElement;
   const win = doc.defaultView;
   const current = root.getAttribute(SCHEME_ATTRIBUTE);
-  const reduced = prefersReducedMotion(win);
   const reducedMotion = request.reducedMotion ?? 'instant';
 
   let name = request.name || DEFAULT_TRANSITION;
@@ -206,19 +204,24 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
         ? DEFAULT_DISSOLVE_DURATION
         : DEFAULT_DURATION;
   const easing = request.easing || DEFAULT_EASING;
-  if (reduced && reducedMotion === 'dissolve' && name !== 'none') {
-    name = 'dissolve';
-    duration = Math.min(duration, REDUCED_MOTION_DISSOLVE_DURATION);
-  }
 
   if (
     name === 'none' ||
     (request.predicted !== undefined && request.predicted === current) ||
-    typeof doc.startViewTransition !== 'function' ||
-    (reduced && reducedMotion === 'instant')
+    typeof doc.startViewTransition !== 'function'
   ) {
     apply();
     return;
+  }
+  if (prefersReducedMotion(win)) {
+    if (reducedMotion === 'instant') {
+      apply();
+      return;
+    }
+    if (reducedMotion === 'dissolve') {
+      name = 'dissolve';
+      duration = Math.min(duration, REDUCED_MOTION_DISSOLVE_DURATION);
+    }
   }
 
   const width = win ? win.innerWidth : html.clientWidth;
@@ -239,7 +242,7 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
   html.style.setProperty('--scheme-transition-radius', `${radius}px`);
   html.style.setProperty('--scheme-transition-duration', `${duration}ms`);
   html.style.setProperty('--scheme-transition-easing', easing);
-  request.onBegin?.();
+  onBegin?.();
 
   let applied = false;
   let settled = false;
@@ -253,8 +256,8 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
       activeRuns.delete(doc);
       clear(html);
     }
-    if (revealed) request.onTransitionEnd?.(revealed);
-    request.onSettle?.();
+    if (revealed) onTransitionEnd?.(revealed);
+    onSettle?.();
   };
 
   let transition: ViewTransition | undefined;
@@ -262,7 +265,8 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
     transition = doc.startViewTransition(() => {
       applied = true;
       const before = root.getAttribute(SCHEME_ATTRIBUTE);
-      (request.flush ?? call)(apply);
+      if (flush) flush(apply);
+      else apply();
       // A layout read styles the new state now, while the page's colour transitions are still
       // switched off: styled later, they would play inside the reveal
       root.getBoundingClientRect();
@@ -275,7 +279,7 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
       if (activeRuns.get(doc) === run) {
         revealed = after as SchemeTransitionScheme;
         html.setAttribute(TO_ATTRIBUTE, revealed);
-        request.onTransitionStart?.(revealed);
+        onTransitionStart?.(revealed);
       }
     });
   } catch {
@@ -285,6 +289,6 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
   }
 
   // Rejects whenever the transition is skipped (a hidden tab, a forced scheme, a newer call)
-  transition.ready.catch(noop);
+  transition.ready.catch(() => {});
   transition.finished.then(settle, settle);
 }

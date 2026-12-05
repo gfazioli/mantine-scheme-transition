@@ -1,4 +1,7 @@
 .root {
+  --scheme-icon-turn: 90deg;
+  --scheme-icon-scale: 0.4;
+
   display: inline-grid;
   flex: none;
   width: var(--scheme-toggle-icon-size, 1.25em);
@@ -36,14 +39,22 @@
    transitions off for 10 ms on every scheme change, which would cut a transition here */
 :root[data-scheme-transition-to='dark'] .root[data-animated] .light,
 :root[data-scheme-transition-to='light'] .root[data-animated] .dark {
-  animation: scheme-icon-out min(var(--scheme-transition-duration, 500ms), 500ms)
-    cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: scheme-icon-out min(var(--scheme-transition-duration), 500ms)
+    var(--scheme-transition-easing) both;
 }
 
 :root[data-scheme-transition-to='dark'] .root[data-animated] .dark,
 :root[data-scheme-transition-to='light'] .root[data-animated] .light {
-  animation: scheme-icon-in min(var(--scheme-transition-duration, 500ms), 500ms)
-    cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: scheme-icon-in min(var(--scheme-transition-duration), 500ms)
+    var(--scheme-transition-easing) both;
+}
+
+/* Under reduced motion the swap is a fade, with no turn and no scale */
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    --scheme-icon-turn: 0deg;
+    --scheme-icon-scale: 1;
+  }
 }
 
 @keyframes scheme-icon-out {
@@ -54,41 +65,18 @@
 
   to {
     opacity: 0;
-    transform: rotate(90deg) scale(0.4);
+    transform: rotate(var(--scheme-icon-turn)) scale(var(--scheme-icon-scale));
   }
 }
 
 @keyframes scheme-icon-in {
   from {
     opacity: 0;
-    transform: rotate(-90deg) scale(0.4);
+    transform: rotate(calc(-1 * var(--scheme-icon-turn))) scale(var(--scheme-icon-scale));
   }
 
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Under reduced motion the swap is a fade, with no turn and no scale */
-@media (prefers-reduced-motion: reduce) {
-  @keyframes scheme-icon-out {
-    from {
-      opacity: 1;
-    }
-
-    to {
-      opacity: 0;
-    }
-  }
-
-  @keyframes scheme-icon-in {
-    from {
-      opacity: 0;
-    }
-
-    to {
-      opacity: 1;
-    }
   }
 }

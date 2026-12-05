@@ -12,6 +12,7 @@ import {
   mockMatchMedia,
   mockRect,
   mockViewTransitions,
+  origin,
   resetDocument,
   scheme,
   transitionTraces,
@@ -144,10 +145,7 @@ describe('the origin', () => {
     mockViewTransitions();
     const { result } = setup();
     act(() => result.current.toggle({ clientX: 1000, clientY: 20 }));
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '1000px',
-      '20px',
-    ]);
+    expect(origin()).toEqual(['1000px', '20px']);
     expect(variable('--scheme-transition-radius')).toBe('1249px');
     await flush();
   });
@@ -165,10 +163,7 @@ describe('the origin', () => {
         nativeEvent: { pointerType: '' },
       })
     );
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '120px',
-      '20px',
-    ]);
+    expect(origin()).toEqual(['120px', '20px']);
     await flush();
   });
 
@@ -178,10 +173,7 @@ describe('the origin', () => {
     result.current.ref.current = element(900, 12, 34, 34);
 
     act(() => result.current.toggle());
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '917px',
-      '29px',
-    ]);
+    expect(origin()).toEqual(['917px', '29px']);
 
     // A KeyboardEvent that was never dispatched has no currentTarget (a point first, so the
     // assertion sees the variable change)
@@ -210,10 +202,7 @@ describe('the origin', () => {
         new KeyboardEvent('keydown', { key: 'j', code: 'KeyJ', ctrlKey: true, bubbles: true })
       );
     });
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '917px',
-      '29px',
-    ]);
+    expect(origin()).toEqual(['917px', '29px']);
     await flush();
     expect(scheme()).toBe('dark');
   });
@@ -222,10 +211,7 @@ describe('the origin', () => {
     mockViewTransitions();
     const { result } = setup();
     act(() => result.current.toggle());
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '512px',
-      '384px',
-    ]);
+    expect(origin()).toEqual(['512px', '384px']);
     expect(variable('--scheme-transition-radius')).toBe('640px');
     await flush();
   });
@@ -235,16 +221,10 @@ describe('the origin', () => {
     const { result } = setup();
 
     act(() => result.current.toggle({ x: 30, y: 40 }));
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '30px',
-      '40px',
-    ]);
+    expect(origin()).toEqual(['30px', '40px']);
 
     act(() => result.current.toggle(element(200, 300, 100, 50)));
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '250px',
-      '325px',
-    ]);
+    expect(origin()).toEqual(['250px', '325px']);
     await flush();
   });
 
@@ -253,16 +233,10 @@ describe('the origin', () => {
     const { result } = setup();
 
     act(() => result.current.toggle(element(0, 0, 0, 0)));
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '512px',
-      '384px',
-    ]);
+    expect(origin()).toEqual(['512px', '384px']);
 
     act(() => result.current.toggle({ x: -50, y: 5000 }));
-    expect([variable('--scheme-transition-x'), variable('--scheme-transition-y')]).toEqual([
-      '0px',
-      '768px',
-    ]);
+    expect(origin()).toEqual(['0px', '768px']);
     await flush();
   });
 
