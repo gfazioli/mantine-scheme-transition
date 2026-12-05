@@ -1,6 +1,6 @@
 {
   "name": "@gfazioli/mantine-scheme-transition",
-  "version": "0.9.3",
+  "version": "1.0.0",
   "description": "The light and dark switch of a Mantine app as a view transition that starts from the button you pressed: circle, wipe, curtain or dissolve, with a ready-made SchemeToggle and a headless hook.",
   "homepage": "https://gfazioli.github.io/mantine-scheme-transition/",
   "packageManager": "yarn@4.0.1",
