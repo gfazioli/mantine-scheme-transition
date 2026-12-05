@@ -1,4 +1,4 @@
-# Mantine Scheme Transition Component
+# Mantine Scheme Transition
 
 <img alt="Mantine Scheme Transition" src="https://github.com/gfazioli/mantine-scheme-transition/blob/master/logo.jpeg" />
 
@@ -18,24 +18,26 @@
 ## Overview
 
 This component is created on top of the [Mantine](https://mantine.dev/) library.
+It requires **Mantine 9.x** and **React 19**.
 
-The [Mantine Scheme Transition](https://gfazioli.github.io/mantine-scheme-transition/) component is a highly customizable LED indicator for React applications built with Mantine. It provides visual feedback for status indicators, notifications, and interactive elements with support for various colors, sizes, animations, and states.
+[Mantine Scheme Transition](https://gfazioli.github.io/mantine-scheme-transition/) turns the light and dark switch of a Mantine app into a [view transition](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) that starts from the button you pressed: the new scheme spreads across the whole page as a circle, a wipe, a curtain or a dissolve. It ships a ready-made `SchemeToggle`, an `ActionIcon` with a sun and moon icon pair, and the `useColorSchemeTransition` hook for any other trigger: a menu item, a hotkey, a `SegmentedControl`.
 
-## Features
-
-- 🎨 **Theme Integration**: Full Mantine theme support with all theme colors
-- 📐 **Flexible Sizing**: Supports all Mantine sizes plus custom values
-- ✨ **Rich Animations**: Multiple animation types (pulse, flash, breathe, blink, glow)
-- 🎭 **Visual Variants**: Flat and 3D rendering styles
-- 🏷️ **Label Support**: Optional labels with configurable positioning
-- 🎛️ **Controlled State**: Full control over the LED on/off state
-- ♿ **Accessibility**: Follows WAI-ARIA best practices
-- 🎨 **Styles API**: Extensive styling customization support
-- 📦 **TypeScript**: Full type safety out of the box
+Browsers without view transitions get Mantine's own instant switch, with the same result and no error.
 
 > [!note]
 >
 > → [Demo and Documentation](https://gfazioli.github.io/mantine-scheme-transition/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
+
+## Features
+
+- 🌗 **Four transitions**: `circle`, `wipe`, `curtain` and `dissolve`, plus `none`, with duration and easing
+- 🎯 **Starts where you click**: from the pointer, from the centre of an element, from a point, or from the toggle for a hotkey or a keyboard press
+- 🔘 **SchemeToggle**: an `ActionIcon` that keeps every `ActionIcon` prop, with a responsive `size` and icons that swap in step with the reveal
+- 🪝 **Headless hook**: `useColorSchemeTransition` wraps Mantine's `toggle`, `setColorScheme` and `clearColorScheme`; one controller can drive several triggers
+- 🎨 **Your own transitions**: an unknown name is written to the page with the origin and radius as CSS variables, for your stylesheet to draw
+- ♿ **Reduced motion**: an instant switch by default, or a short cross-fade, or the transition anyway
+- 🖥️ **Server rendering**: both icons are rendered and CSS shows the right one, so nothing changes on hydration
+- 🎨 **Styles API** and **TypeScript** support, like every Mantine component
 
 ## Installation
 
@@ -54,15 +56,33 @@ After installation import package styles at the root of your application:
 import '@gfazioli/mantine-scheme-transition/styles.css';
 ```
 
+The stylesheet draws the transitions: without it the switch is the browser's plain cross-fade.
+
 ## Usage
 
 ```tsx
-import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
+import { SchemeToggle } from '@gfazioli/mantine-scheme-transition';
 
 function Demo() {
-  return  <SchemeTransition />;
+  return <SchemeToggle transition="circle" />;
 }
 ```
+
+Any other trigger can use the hook. Pass the click event and the reveal starts at the pointer:
+
+```tsx
+import { useColorSchemeTransition } from '@gfazioli/mantine-scheme-transition';
+import { Button } from '@mantine/core';
+
+function Demo() {
+  const { toggle } = useColorSchemeTransition({ transition: 'wipe' });
+  return <Button onClick={toggle}>Switch scheme</Button>;
+}
+```
+
+## Browser support
+
+The reveal runs where the browser has same-document view transitions: Chrome and Edge 111, Safari 18.0, Firefox 144, Opera 97 and Samsung Internet 23. Older browsers switch instantly, as Mantine does.
 
 ## Sponsor
 

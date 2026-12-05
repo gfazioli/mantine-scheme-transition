@@ -27,7 +27,7 @@ export interface PackageData {
 export const PACKAGE_DATA: PackageData = {
   packageName: '@gfazioli/mantine-scheme-transition',
   packageDescription:
-    'A highly customizable LED indicator component for React applications built with Mantine. Provides visual feedback for status indicators with support for colors, sizes, animations, and controlled states.',
+    'The light and dark switch of a Mantine app as a view transition that starts from the button you pressed: circle, wipe, curtain or dissolve, with a ready-made SchemeToggle and a headless hook.',
   mdxFileUrl: 'https://github.com/gfazioli/mantine-scheme-transition/blob/master/docs/docs.mdx',
   repositoryUrl: 'https://github.com/gfazioli/mantine-scheme-transition',
   licenseUrl: 'https://github.com/gfazioli/mantine-scheme-transition/blob/master/LICENSE',
