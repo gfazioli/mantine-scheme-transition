@@ -93,6 +93,10 @@ const VARIABLES = [
 // hook instances agree on it
 const activeRuns = new WeakMap<Document, object>();
 
+// The latest transition per document whose update has not run yet. A request that applies at
+// once waits for it: run earlier, it would be undone when that older update runs
+const pendingUpdates = new WeakMap<Document, ViewTransition>();
+
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
@@ -204,18 +208,23 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
         ? DEFAULT_DISSOLVE_DURATION
         : DEFAULT_DURATION;
   const easing = request.easing || DEFAULT_EASING;
+  const applyInOrder = () => {
+    const pending = pendingUpdates.get(doc);
+    if (pending) pending.updateCallbackDone.then(apply, apply);
+    else apply();
+  };
 
   if (
     name === 'none' ||
     (request.predicted !== undefined && request.predicted === current) ||
     typeof doc.startViewTransition !== 'function'
   ) {
-    apply();
+    applyInOrder();
     return;
   }
   if (prefersReducedMotion(win)) {
     if (reducedMotion === 'instant') {
-      apply();
+      applyInOrder();
       return;
     }
     if (reducedMotion === 'dissolve') {
@@ -288,7 +297,13 @@ export function runSchemeTransition(request: SchemeTransitionRequest): void {
     return;
   }
 
+  const started = transition;
+  pendingUpdates.set(doc, started);
+  const updated = () => {
+    if (pendingUpdates.get(doc) === started) pendingUpdates.delete(doc);
+  };
+  started.updateCallbackDone.then(updated, updated);
   // Rejects whenever the transition is skipped (a hidden tab, a forced scheme, a newer call)
-  transition.ready.catch(() => {});
-  transition.finished.then(settle, settle);
+  started.ready.catch(() => {});
+  started.finished.then(settle, settle);
 }

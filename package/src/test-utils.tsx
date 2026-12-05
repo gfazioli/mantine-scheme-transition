@@ -20,14 +20,25 @@ export function mockViewTransitions() {
     const finished = new Promise<void>((resolve) => {
       finish = resolve;
     });
+    let updated!: () => void;
+    // Settles once the update has run, as in the browser
+    const updateCallbackDone = new Promise<void>((resolve) => {
+      updated = resolve;
+    });
     const transition = {
       ready: Promise.resolve(),
       finished,
-      updateCallbackDone: Promise.resolve(),
+      updateCallbackDone,
       skipTransition: jest.fn(),
     };
     calls.push({ update, finish, skipTransition: transition.skipTransition });
-    queueMicrotask(update);
+    queueMicrotask(() => {
+      try {
+        update();
+      } finally {
+        updated();
+      }
+    });
     return transition;
   });
   return calls;
