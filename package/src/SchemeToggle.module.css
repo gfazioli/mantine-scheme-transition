@@ -1,0 +1,4 @@
+.root {
+  /* The icon is 55% of the button, the ratio ActionIcon uses for its loader */
+  --scheme-toggle-icon-size: calc(var(--ai-size) * 0.55);
+}
