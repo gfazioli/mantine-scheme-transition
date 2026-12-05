@@ -426,6 +426,25 @@ describe('concurrent activations', () => {
     expect(transitionTraces()).toEqual([]);
   });
 
+  it('keeps the latest choice when it is the scheme on screen before the first update runs', async () => {
+    const calls = mockViewTransitions();
+    const { result } = setup();
+
+    act(() => {
+      result.current.setColorScheme('dark');
+      // Still light on screen: this one applies at once, and must not be undone by the first
+      result.current.setColorScheme('light');
+    });
+    await flush();
+    expect(calls).toHaveLength(1);
+    expect(scheme()).toBe('light');
+
+    calls[0].finish();
+    await flush();
+    expect(scheme()).toBe('light');
+    expect(transitionTraces()).toEqual([]);
+  });
+
   it('agrees across two hook instances on who owns <html>', async () => {
     const calls = mockViewTransitions();
     const wrapper = createWrapper();
