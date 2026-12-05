@@ -1,10 +1,10 @@
-import { Led } from '@gfazioli/mantine-led';
+import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
 import { Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 
 const code = `
 import { Group, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { Led } from '@gfazioli/mantine-led';
+import { SchemeTransition } from '@gfazioli/mantine-scheme-transition';
 
 function Demo() {
   return (
@@ -16,16 +16,16 @@ function Demo() {
           <Stack gap="md">
             <Text fw={500} size="sm">Network</Text>
             <Stack gap="xs">
-              <Led value label="Internet" color="green" labelPosition="left" />
-              <Led value label="LAN" color="green" labelPosition="left" />
-              <Led value={false} label="VPN" color="gray" labelPosition="left" />
+              <SchemeTransition value label="Internet" color="green" labelPosition="left" />
+              <SchemeTransition value label="LAN" color="green" labelPosition="left" />
+              <SchemeTransition value={false} label="VPN" color="gray" labelPosition="left" />
             </Stack>
           </Stack>
 
           <Stack gap="md">
             <Text fw={500} size="sm">Services</Text>
             <Stack gap="xs">
-              <Led
+              <SchemeTransition
                 value
                 label="Database"
                 color="green"
@@ -33,17 +33,17 @@ function Demo() {
                 animate
                 animationType="pulse"
               />
-              <Led value label="API Server" color="green" labelPosition="left" />
-              <Led value label="Cache" color="yellow" labelPosition="left" />
+              <SchemeTransition value label="API Server" color="green" labelPosition="left" />
+              <SchemeTransition value label="Cache" color="yellow" labelPosition="left" />
             </Stack>
           </Stack>
 
           <Stack gap="md">
             <Text fw={500} size="sm">Resources</Text>
             <Stack gap="xs">
-              <Led value label="CPU Load" color="green" labelPosition="left" />
-              <Led value label="Memory" color="yellow" labelPosition="left" />
-              <Led
+              <SchemeTransition value label="CPU Load" color="green" labelPosition="left" />
+              <SchemeTransition value label="Memory" color="yellow" labelPosition="left" />
+              <SchemeTransition
                 value
                 label="Disk Space"
                 color="red"
@@ -57,9 +57,9 @@ function Demo() {
           <Stack gap="md">
             <Text fw={500} size="sm">Security</Text>
             <Stack gap="xs">
-              <Led value label="Firewall" color="green" labelPosition="left" />
-              <Led value label="SSL Cert" color="green" labelPosition="left" />
-              <Led value label="Auth Service" color="green" labelPosition="left" />
+              <SchemeTransition value label="Firewall" color="green" labelPosition="left" />
+              <SchemeTransition value label="SSL Cert" color="green" labelPosition="left" />
+              <SchemeTransition value label="Auth Service" color="green" labelPosition="left" />
             </Stack>
           </Stack>
         </SimpleGrid>
@@ -80,9 +80,19 @@ function Demo() {
             <Text fw={800}>Network</Text>
             <Paper withBorder p="md">
               <Stack gap="xs">
-                <Led label="Internet" color="green" labelPosition="left" justify="space-between" />
-                <Led label="LAN" color="green" labelPosition="left" justify="space-between" />
-                <Led
+                <SchemeTransition
+                  label="Internet"
+                  color="green"
+                  labelPosition="left"
+                  justify="space-between"
+                />
+                <SchemeTransition
+                  label="LAN"
+                  color="green"
+                  labelPosition="left"
+                  justify="space-between"
+                />
+                <SchemeTransition
                   value={false}
                   label="VPN"
                   color="gray"
@@ -97,7 +107,7 @@ function Demo() {
             <Text fw={800}>Services</Text>
             <Paper withBorder p="md">
               <Stack gap="xs">
-                <Led
+                <SchemeTransition
                   value
                   label="Database"
                   color="green"
@@ -106,13 +116,18 @@ function Demo() {
                   animationType="blink"
                   justify="space-between"
                 />
-                <Led
+                <SchemeTransition
                   label="API Server"
                   color="green"
                   labelPosition="left"
                   justify="space-between"
                 />
-                <Led label="Cache" color="yellow" labelPosition="left" justify="space-between" />
+                <SchemeTransition
+                  label="Cache"
+                  color="yellow"
+                  labelPosition="left"
+                  justify="space-between"
+                />
               </Stack>
             </Paper>
           </Stack>
@@ -121,7 +136,7 @@ function Demo() {
             <Text fw={800}>Resources</Text>
             <Paper withBorder p="md">
               <Stack gap="xs">
-                <Led
+                <SchemeTransition
                   label="CPU Load"
                   color="green"
                   labelPosition="left"
@@ -129,8 +144,13 @@ function Demo() {
                   animate
                   animationType="glow"
                 />
-                <Led label="Memory" color="yellow" labelPosition="left" justify="space-between" />
-                <Led
+                <SchemeTransition
+                  label="Memory"
+                  color="yellow"
+                  labelPosition="left"
+                  justify="space-between"
+                />
+                <SchemeTransition
                   value
                   label="Disk Space"
                   color="red"
@@ -147,15 +167,20 @@ function Demo() {
             <Text fw={800}>Security</Text>
             <Paper withBorder p="md">
               <Stack gap="xs">
-                <Led label="Firewall" color="green" labelPosition="left" justify="space-between" />
-                <Led
+                <SchemeTransition
+                  label="Firewall"
+                  color="green"
+                  labelPosition="left"
+                  justify="space-between"
+                />
+                <SchemeTransition
                   label="SSL Cert"
                   color="green"
                   labelPosition="left"
                   justify="space-between"
                   value={false}
                 />
-                <Led
+                <SchemeTransition
                   label="Auth Service"
                   color="green"
                   labelPosition="left"

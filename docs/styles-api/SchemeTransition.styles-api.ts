@@ -1,10 +1,10 @@
-import { LedFactory } from '@gfazioli/mantine-led';
+import { SchemeTransitionFactory } from '@gfazioli/mantine-scheme-transition';
 import type { StylesApiData } from '../components/styles-api.types';
 
-export const LedStylesApi: StylesApiData<LedFactory> = {
+export const SchemeTransitionStylesApi: StylesApiData<SchemeTransitionFactory> = {
   selectors: {
     root: 'Root element',
-    led: 'LED element',
+    'scheme-transition': 'LED element',
     label: 'Label element',
     glow: 'Outer glow effect element',
     light: 'Inner light reflection element',
@@ -12,13 +12,13 @@ export const LedStylesApi: StylesApiData<LedFactory> = {
 
   vars: {
     root: {
-      '--led-size': 'Controls LED width and height',
-      '--led-radius': 'Controls border radius',
-      '--led-color': 'Controls LED base color',
-      '--led-intensity': 'Controls brightness intensity (0-1)',
-      '--led-animation-duration': 'Controls animation duration',
-      '--led-glow-size': 'Controls outer glow size',
-      '--led-justify-content': 'Controls label and LED alignment',
+      '--scheme-transition-size': 'Controls LED width and height',
+      '--scheme-transition-radius': 'Controls border radius',
+      '--scheme-transition-color': 'Controls LED base color',
+      '--scheme-transition-intensity': 'Controls brightness intensity (0-1)',
+      '--scheme-transition-animation-duration': 'Controls animation duration',
+      '--scheme-transition-glow-size': 'Controls outer glow size',
+      '--scheme-transition-justify-content': 'Controls label and LED alignment',
     },
   },
 
