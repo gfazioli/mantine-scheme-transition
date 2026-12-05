@@ -1,6 +1,6 @@
 # Mantine Scheme Transition
 
-<img alt="Mantine Scheme Transition" src="https://github.com/gfazioli/mantine-scheme-transition/blob/master/logo.jpeg" />
+<img alt="Mantine Scheme Transition" src="https://mantine-extensions.vercel.app/images/mantine-scheme-transition.jpeg" />
 
 <div align="center">
 
