@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  createVarsResolver,
   factory,
   useProps,
   useRandomClassName,
@@ -85,15 +84,6 @@ const defaultProps: Partial<SchemeToggleProps> = {
   keepTransitions: false,
 };
 
-const varsResolver = createVarsResolver<SchemeToggleFactory>(() => ({
-  root: {
-    // Set only by a responsive size, through SchemeToggleMediaVariables
-    '--scheme-toggle-size': undefined as unknown as string,
-    // 55% of the button, in SchemeToggle.module.css
-    '--scheme-toggle-icon-size': undefined as unknown as string,
-  },
-}));
-
 /**
  * The colour scheme toggle: an ActionIcon with a sun and a moon, whose click reveals the new
  * scheme from the pointer. Every ActionIcon prop applies.
@@ -139,7 +129,6 @@ export const SchemeToggle = factory<SchemeToggleFactory>((_props) => {
     unstyled,
     attributes,
     vars,
-    varsResolver,
   });
 
   // Called always, hooks are unconditional; a controller from outside takes its place

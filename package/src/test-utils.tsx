@@ -79,6 +79,9 @@ export const html = () => document.documentElement;
 export const scheme = () => html().getAttribute('data-mantine-color-scheme');
 export const variable = (name: string) => html().style.getPropertyValue(name);
 
+/** The origin the engine wrote, as [x, y] */
+export const origin = () => [variable('--scheme-transition-x'), variable('--scheme-transition-y')];
+
 /** Every attribute and variable the engine may leave on <html> */
 export function transitionTraces() {
   const attributes = Array.from(html().attributes)
