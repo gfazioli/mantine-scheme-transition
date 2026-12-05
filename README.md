@@ -33,6 +33,12 @@ Browsers without view transitions get Mantine's own instant switch, with the sam
 >
 > → [Demo and Documentation](https://gfazioli.github.io/mantine-scheme-transition/) → [Youtube Video](https://www.youtube.com/playlist?list=PL85tTROKkZrWyqCcmNCdWajpx05-cTal4) → [More Mantine Components](https://mantine-extensions.vercel.app/)
 
+## Video tutorial
+
+[![Add an animated dark mode toggle | Mantine Extensions Tutorial 06](https://i.ytimg.com/vi/6mE-NEA67i0/maxresdefault.jpg)](https://www.youtube.com/watch?v=6mE-NEA67i0)
+
+**Add an animated dark mode toggle** (2:11): install Scheme Transition, put SchemeToggle in your header, pick a transition (circle, wipe, curtain, dissolve or none), switch from any button with the useColorSchemeTransition hook, share one controller with a hotkey and choose what reduced motion gets. More in the [Mantine Extensions Tutorials](https://www.youtube.com/playlist?list=PLdYqZHmBU1Bk) playlist.
+
 ## Features
 
 - 🌗 **Four transitions**: `circle`, `wipe`, `curtain` and `dissolve`, plus `none`, with duration and easing
