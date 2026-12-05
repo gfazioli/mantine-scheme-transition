@@ -1,251 +1,113 @@
-.root {
-  --scheme-transition-size-xs: 8px;
-  --scheme-transition-size-sm: 12px;
-  --scheme-transition-size-md: 20px;
-  --scheme-transition-size-lg: 32px;
-  --scheme-transition-size-xl: 48px;
+/*
+ * The transition engine. Every rule is gated by :root[data-scheme-transition], an attribute that
+ * exists only while one of our transitions runs: a view transition the host app starts never
+ * sees these rules.
+ */
 
-  display: inline-flex;
-  align-items: center;
-  gap: var(--mantine-spacing-xs);
-  justify-content: var(--scheme-transition-justify-content, flex-start);
-
-  &[data-label-position='left'] {
-    --scheme-transition-label-order: 1;
-    --scheme-transition-scheme-transition-order: 2;
-  }
-
-  &[data-label-position='right'] {
-    --scheme-transition-label-order: 2;
-    --scheme-transition-scheme-transition-order: 1;
-  }
+/* One snapshot of the whole page: elements the host app named for its own view transitions
+   would otherwise be lifted out and cross-fade on top of the reveal */
+:root[data-scheme-transition] {
+  view-transition-name: root !important;
 }
 
-.scheme-transition {
-  position: relative;
-  width: var(--scheme-transition-size);
-  height: var(--scheme-transition-size);
-  border-radius: var(--scheme-transition-radius);
-  transition: all 0.3s ease;
-  display: inline-block;
-  order: var(--scheme-transition-scheme-transition-order, 1);
+:root[data-scheme-transition] *,
+:root[data-scheme-transition] *::before,
+:root[data-scheme-transition] *::after {
+  view-transition-name: none !important;
+}
 
-  /* Default off state - dimmed */
-  background-color: color-mix(in srgb, var(--scheme-transition-color) 20%, #000 80%);
-  opacity: 0.4;
+/* The transition ends with our animation, not after the default 250 ms */
+:root[data-scheme-transition]::view-transition-group(root) {
+  animation-duration: var(--scheme-transition-duration, 500ms);
+}
 
-  /* Flat variant - simple LED */
-  &[data-variant='flat'] {
-    background-color: color-mix(in srgb, var(--scheme-transition-color) 30%, #000 70%);
+/* No default cross-fade and no plus-lighter blend: one layer moves, the other stands still */
+:root[data-scheme-transition]::view-transition-old(root),
+:root[data-scheme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 
-    &[data-value] {
-      background-color: var(--scheme-transition-color);
-      opacity: var(--scheme-transition-intensity);
-      box-shadow:
-        0 0 calc(var(--scheme-transition-glow-size) * 0.3)
-          color-mix(in srgb, var(--scheme-transition-color) 60%, transparent),
-        inset 0 1px 2px rgba(255, 255, 255, 0.3);
-    }
+/* circle: the new scheme grows from the origin to the farthest corner */
+:root[data-scheme-transition='circle']::view-transition-new(root) {
+  animation: scheme-circle var(--scheme-transition-duration, 500ms)
+    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+@keyframes scheme-circle {
+  from {
+    clip-path: circle(0 at var(--scheme-transition-x, 50%) var(--scheme-transition-y, 50%));
   }
 
-  /* 3D variant - realistic LED with depth */
-  &[data-variant='3d'] {
-    background: radial-gradient(
-      circle at 30% 30%,
-      color-mix(in srgb, var(--scheme-transition-color) 40%, #000 60%),
-      color-mix(in srgb, var(--scheme-transition-color) 10%, #000 90%)
+  to {
+    clip-path: circle(
+      var(--scheme-transition-radius, 150vmax) at var(--scheme-transition-x, 50%)
+        var(--scheme-transition-y, 50%)
     );
-    box-shadow:
-      inset 0 2px 4px rgba(0, 0, 0, 0.6),
-      inset 0 -1px 2px rgba(0, 0, 0, 0.4),
-      0 1px 2px rgba(0, 0, 0, 0.3);
-
-    &[data-value] {
-      background: radial-gradient(
-        circle at 35% 35%,
-        color-mix(in srgb, var(--scheme-transition-color) 100%, #fff 20%),
-        var(--scheme-transition-color) 50%,
-        color-mix(in srgb, var(--scheme-transition-color) 70%, #000 30%)
-      );
-      opacity: 1;
-      box-shadow:
-        /* Outer glow */
-        0 0 var(--scheme-transition-glow-size)
-          color-mix(
-            in srgb,
-            var(--scheme-transition-color) calc(var(--scheme-transition-intensity) * 100%),
-            transparent
-          ),
-        0 0 calc(var(--scheme-transition-glow-size) * 0.5)
-          color-mix(
-            in srgb,
-            var(--scheme-transition-color) calc(var(--scheme-transition-intensity) * 80%),
-            transparent
-          ),
-        /* Inner shadow for depth */ inset 0 1px 3px rgba(255, 255, 255, 0.5),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.3),
-        /* Outer shadow */ 0 2px 4px rgba(0, 0, 0, 0.2);
-    }
   }
 }
 
-.label {
-  display: flex;
-  order: var(--scheme-transition-label-order, 2);
-  font-size: var(--label-fz, var(--mantine-font-size-sm));
-  line-height: var(--label-lh);
+/* wipe: a slanted edge sweeps in from the side of the viewport the origin is on */
+:root[data-scheme-transition='wipe']::view-transition-new(root) {
+  animation: scheme-wipe-from-right var(--scheme-transition-duration, 500ms)
+    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
 }
 
-.glow {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 100%;
-  height: 100%;
-  border-radius: var(--scheme-transition-radius);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
+:root[data-scheme-transition='wipe'][data-scheme-transition-side='left']::view-transition-new(root) {
+  animation-name: scheme-wipe-from-left;
+}
 
-  [data-value] & {
-    opacity: calc(var(--scheme-transition-intensity) * 0.6);
-    background: radial-gradient(
-      circle,
-      color-mix(in srgb, var(--scheme-transition-color) 40%, transparent) 0%,
-      transparent 70%
+@keyframes scheme-wipe-from-right {
+  from {
+    clip-path: polygon(100% 0, calc(100% + 20vh) 0, calc(100% + 20vh) 100%, calc(100% + 20vh) 100%);
+  }
+
+  to {
+    clip-path: polygon(-20vh 0, calc(100% + 20vh) 0, calc(100% + 20vh) 100%, 0 100%);
+  }
+}
+
+@keyframes scheme-wipe-from-left {
+  from {
+    clip-path: polygon(-20vh 0, 0 0, -20vh 100%, -20vh 100%);
+  }
+
+  to {
+    clip-path: polygon(-20vh 0, calc(100% + 20vh) 0, 100% 100%, -20vh 100%);
+  }
+}
+
+/* curtain: a band opens from the origin's column and reaches both edges together */
+:root[data-scheme-transition='curtain']::view-transition-new(root) {
+  animation: scheme-curtain var(--scheme-transition-duration, 500ms)
+    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
+}
+
+@keyframes scheme-curtain {
+  from {
+    clip-path: inset(
+      0 calc(100% - var(--scheme-transition-x, 50%)) 0 var(--scheme-transition-x, 50%)
     );
-    filter: blur(calc(var(--scheme-transition-size) * 0.3));
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
-.light {
-  [data-variant='3d'][data-value] & {
-    position: absolute;
-    width: calc(var(--scheme-transition-size) * 0.25);
-    height: calc(var(--scheme-transition-size) * 0.25);
-    border-radius: 50%;
-    top: 20%;
-    left: 25%;
-    transition: all 0.3s ease;
-    pointer-events: none;
-
-    background: radial-gradient(
-      circle,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.4) 60%,
-      transparent 100%
-    );
-    filter: blur(1px);
-    box-shadow: 0 0 calc(var(--scheme-transition-size) * 0.1) rgba(255, 255, 255, 0.8);
-  }
+/* dissolve: the old scheme is lifted above the new one and fades out */
+:root[data-scheme-transition='dissolve']::view-transition-old(root) {
+  z-index: 1;
+  animation: scheme-dissolve var(--scheme-transition-duration, 300ms)
+    var(--scheme-transition-easing, cubic-bezier(0.4, 0, 0.2, 1)) both;
 }
 
-/* ============================================
-   ANIMATIONS
-   ============================================ */
-
-/* Pulse - smooth continuous pulse */
-[data-animate='pulse'] {
-  animation: scheme-transition-pulse var(--scheme-transition-animation-duration) ease-in-out
-    infinite;
-}
-
-@keyframes scheme-transition-pulse {
-  0%,
-  100% {
-    opacity: var(--scheme-transition-intensity);
-  }
-
-  50% {
-    opacity: calc(var(--scheme-transition-intensity) * 0.5);
-  }
-}
-
-/* Flash - quick bright flash */
-[data-animate='flash'] {
-  animation: scheme-transition-flash var(--scheme-transition-animation-duration) ease-in-out
-    infinite;
-}
-
-@keyframes scheme-transition-flash {
-  0%,
-  50%,
-  100% {
-    opacity: var(--scheme-transition-intensity);
-  }
-
-  25% {
+@keyframes scheme-dissolve {
+  from {
     opacity: 1;
-    filter: brightness(1.3);
-  }
-}
-
-/* Breathe - organic breathing effect */
-[data-animate='breathe'] {
-  animation: scheme-transition-breathe var(--scheme-transition-animation-duration) ease-in-out
-    infinite;
-}
-
-@keyframes scheme-transition-breathe {
-  0%,
-  100% {
-    opacity: calc(var(--scheme-transition-intensity) * 0.6);
-    transform: scale(1);
   }
 
-  50% {
-    opacity: var(--scheme-transition-intensity);
-    transform: scale(1.05);
-  }
-}
-
-/* Blink - on/off blinking */
-[data-animate='blink'] {
-  animation: scheme-transition-blink var(--scheme-transition-animation-duration) step-end infinite;
-}
-
-@keyframes scheme-transition-blink {
-  0%,
-  50% {
-    opacity: var(--scheme-transition-intensity);
-  }
-
-  50.1%,
-  100% {
-    opacity: 0.2;
-  }
-}
-
-/* Glow - intense glow pulse */
-[data-animate='glow'] {
-  animation: scheme-transition-glow var(--scheme-transition-animation-duration) ease-in-out infinite;
-}
-
-@keyframes scheme-transition-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 var(--scheme-transition-glow-size)
-        color-mix(
-          in srgb,
-          var(--scheme-transition-color) calc(var(--scheme-transition-intensity) * 70%),
-          transparent
-        ),
-      0 0 calc(var(--scheme-transition-glow-size) * 0.5)
-        color-mix(
-          in srgb,
-          var(--scheme-transition-color) calc(var(--scheme-transition-intensity) * 80%),
-          transparent
-        );
-  }
-
-  50% {
-    box-shadow:
-      0 0 calc(var(--scheme-transition-glow-size) * 1.5)
-        color-mix(in srgb, var(--scheme-transition-color) 100%, transparent),
-      0 0 var(--scheme-transition-glow-size)
-        color-mix(in srgb, var(--scheme-transition-color) 100%, transparent),
-      0 0 calc(var(--scheme-transition-glow-size) * 0.3) var(--scheme-transition-color);
+  to {
+    opacity: 0;
   }
 }
