@@ -5946,37 +5946,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"extension-template-docs@workspace:docs":
-  version: 0.0.0-use.local
-  resolution: "extension-template-docs@workspace:docs"
-  dependencies:
-    "@gfazioli/mantine-scheme-transition": "workspace:*"
-    "@mantine/code-highlight": "npm:9.9.0"
-    "@mantine/core": "npm:9.9.0"
-    "@mantine/hooks": "npm:9.9.0"
-    "@mantinex/demo": "npm:^2.0.0"
-    "@mantinex/dev-icons": "npm:^2.0.0"
-    "@mantinex/mantine-header": "npm:^2.0.0"
-    "@mantinex/mantine-logo": "npm:^2.0.0"
-    "@mantinex/mantine-meta": "npm:^2.0.0"
-    "@mdx-js/loader": "npm:^3.1.1"
-    "@mdx-js/react": "npm:^3.1.1"
-    "@next/mdx": "npm:^16.5.0"
-    "@tabler/icons-react": "npm:^3.55.0"
-    "@types/mdx": "npm:^2.0.14"
-    "@types/node": "npm:^22.20.7"
-    "@types/react": "npm:^19.3.3"
-    "@types/react-dom": "npm:^19.3.0"
-    next: "npm:16.5.0"
-    react: "npm:19.3.1"
-    react-dom: "npm:19.3.1"
-    remark-slug: "npm:^7.0.1"
-    shiki: "npm:^3.23.0"
-    type-fest: "npm:^4.41.0"
-    typescript: "npm:6.0.3"
-  languageName: unknown
-  linkType: soft
-
 "fast-check@npm:^3.23.1, fast-check@npm:^3.23.2":
   version: 3.23.2
   resolution: "fast-check@npm:3.23.2"
@@ -8152,6 +8121,37 @@ __metadata:
   checksum: 10c0/0fac32690a55da69a280de13a529aa665e35f46691e48cccb2648ca38185923803dfba4d0e887f505bb324dd2d61acaf646eb1e06901d831a4e8f57e5d959f36
   languageName: node
   linkType: hard
+
+"mantine-scheme-transition-docs@workspace:docs":
+  version: 0.0.0-use.local
+  resolution: "mantine-scheme-transition-docs@workspace:docs"
+  dependencies:
+    "@gfazioli/mantine-scheme-transition": "workspace:*"
+    "@mantine/code-highlight": "npm:9.9.0"
+    "@mantine/core": "npm:9.9.0"
+    "@mantine/hooks": "npm:9.9.0"
+    "@mantinex/demo": "npm:^2.0.0"
+    "@mantinex/dev-icons": "npm:^2.0.0"
+    "@mantinex/mantine-header": "npm:^2.0.0"
+    "@mantinex/mantine-logo": "npm:^2.0.0"
+    "@mantinex/mantine-meta": "npm:^2.0.0"
+    "@mdx-js/loader": "npm:^3.1.1"
+    "@mdx-js/react": "npm:^3.1.1"
+    "@next/mdx": "npm:^16.5.0"
+    "@tabler/icons-react": "npm:^3.55.0"
+    "@types/mdx": "npm:^2.0.14"
+    "@types/node": "npm:^22.20.7"
+    "@types/react": "npm:^19.3.3"
+    "@types/react-dom": "npm:^19.3.0"
+    next: "npm:16.5.0"
+    react: "npm:19.3.1"
+    react-dom: "npm:19.3.1"
+    remark-slug: "npm:^7.0.1"
+    shiki: "npm:^3.23.0"
+    type-fest: "npm:^4.41.0"
+    typescript: "npm:6.0.3"
+  languageName: unknown
+  linkType: soft
 
 "markdown-extensions@npm:^2.0.0":
   version: 2.0.0
