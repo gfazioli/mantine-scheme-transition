@@ -2,7 +2,7 @@
 
 > The light and dark switch of a Mantine app as a view transition that starts from the button you pressed: circle, wipe, curtain or dissolve, with a ready-made SchemeToggle and a headless hook.
 
-- Version: 1.0.1
+- Version: 1.0.2
 - Install: `npm install @gfazioli/mantine-scheme-transition`
 - Import: `import { SchemeToggle } from '@gfazioli/mantine-scheme-transition';`
 - Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-scheme-transition/styles.css';`
